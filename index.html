@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRACKSIDE | Premium Motorsport Analytics & Roster</title>
+    <style>
+        /* --- CORE DESIGN SYSTEM --- */
+        :root {
+            --bg-main: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #191924;
+            --accent-red: #ff1801;
+            --accent-blue: #00b4d8;
+            --text-primary: #ffffff;
+            --text-secondary: #8e8e9f;
+            --border-color: #222232;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* --- GLOBAL RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        /* --- CUSTOM SCROLLBAR --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333345;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-red);
+        }
+
+        /* --- STICKY NAVIGATION --- */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background-color: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .nav-brand span {
+            color: var(--accent-red);
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+            box-shadow: 0 2px 0 var(--accent-red);
+            padding-bottom: 4px;
+        }
+
+        /* --- WRAPPER CONTAINER --- */
+        .main-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* --- SECTION HEADER TYPOGRAPHY --- */
+        .section-header {
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--accent-red);
+            padding-left: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            font-weight: 800;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+        }
+
+        /* --- INTERACTIVE FLEXIBLE GRID SYSTEMS --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+        }
+
+        .team-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--border-color);
+            transition: var(--transition-smooth);
+        }
+
+        .team-card:hover {
+            transform: translateY(-4px);
+            border-color: #333348;
+            background-color: var(--bg-card-hover);
+        }
+
+        .team-card:hover::before {
+            background: var(--accent-red);
+        }
+
+        .team-meta {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .team-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .driver-list {
+            list-style: none;
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+        }
+
+        .driver-item {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            color: #d1d1d6;
+        }
+
+        .driver-item::before {
+            content: '🏎️';
+            margin-right: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        /* --- SYSTEM ANALYTICS & DATA TABLES --- */
+        .table-wrapper {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        .data-table th {
+            background-color: #0e0e14;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            color: #e5e5ea;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover td {
+            background-color: rgba(255, 24, 1, 0.02);
+            color: var(--text-primary);
+        }
+
+        .lap-badge {
+            background: #1c1c27;
+            color: var(--accent-blue);
+            font-family: monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 180, 216, 0.2);
+        }
+
+        /* --- FOOTER COMPONENT --- */
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 3rem 2rem;
+            text-align: center;
+            background-color: #07070a;
+            margin-top: 6rem;
+        }
+
+        footer p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* --- RESPONSIVE MEDIA PIPELINES --- */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1.25rem;
+                padding: 1rem;
+            }
+            .nav-menu {
+                gap: 1.5rem;
+            }
+            .main-container {
+                padding: 2rem 1rem;
+            }
+            .section-header h2 {
+                font-size: 1.6rem;
+            }
+            .data-table th, .data-table td {
+                padding: 0.75rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="nav-brand">Track<span>side</span> Engine</a>
+        <ul class="nav-menu">
+            <li><a href="#teams" class="nav-link">Teams & Bases</a></li>
+            <li><a href="#calendar" class="nav-link">Race Calendar & Laps</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-container">
+
+        <section id="teams">
+            <div class="section-header">
+                <h2>Formula 1 Grid Roster</h2>
+                <p>Global operations map, engineering deployment centers, and active driver lineups.</p>
+            </div>
+
+            <div class="grid-layout">
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇬🇧 Woking</span></div>
+                    <div class="team-name">McLaren Mastercard</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Lando Norris</li>
+                        <li class="driver-item">Oscar Piastri</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇬🇧 Brackley</span></div>
+                    <div class="team-name">Mercedes-AMG Petronas</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">George Russell</li>
+                        <li class="driver-item">Kimi Antonelli</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇮🇹 Maranello</span></div>
+                    <div class="team-name">Scuderia Ferrari</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Charles Leclerc</li>
+                        <li class="driver-item">Lewis Hamilton</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇬🇧 Milton Keynes</span></div>
+                    <div class="team-name">Oracle Red Bull Racing</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Max Verstappen</li>
+                        <li class="driver-item">Isack Hadjar</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇬🇧 Silverstone</span></div>
+                    <div class="team-name">Aston Martin Aramco</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Fernando Alonso</li>
+                        <li class="driver-item">Lance Stroll</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇫🇷 Enstone</span></div>
+                    <div class="team-name">BWT Alpine F1 Team</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Pierre Gasly</li>
+                        <li class="driver-item">Franco Colapinto</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇮🇹 Faenza</span></div>
+                    <div class="team-name">Visa Cash App RB</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Liam Lawson</li>
+                        <li class="driver-item">Arvid Lindblad</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇺🇸 Kannapolis</span></div>
+                    <div class="team-name">TGR Haas F1 Team</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Esteban Ocon</li>
+                        <li class="driver-item">Oliver Bearman</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇨🇭 Hinwil</span></div>
+                    <div class="team-name">Audi Revolut F1 Team</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Nico Hülkenberg</li>
+                        <li class="driver-item">Gabriel Bortoleto</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇬🇧 Grove</span></div>
+                    <div class="team-name">Atlassian Williams</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Alex Albon</li>
+                        <li class="driver-item">Carlos Sainz Jr.</li>
+                    </ul>
+                </div>
+                <div class="team-card">
+                    <div class="team-meta"><span>Constructor</span><span>🇺🇸 Detroit</span></div>
+                    <div class="team-name">Cadillac F1 Team</div>
+                    <ul class="driver-list">
+                        <li class="driver-item">Sergio Pérez</li>
+                        <li class="driver-item">Valterri Bottas</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="calendar">
+            <div class="section-header">
+                <h2>Official Race Calendar & Lap Directory</h2>
+                <p>Circuit structural requirements and total lap allocations over the 305km minimum distance metric.</p>
+            </div>
+
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Rnd</th>
+                                <th>Grand Prix Location</th>
+                                <th>Official Track Venue</th>
+                                <th>Race Laps</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>01</td><td><strong>Australian GP</strong></td><td>Albert Park, Melbourne</td><td><span class="lap-badge">58 Laps</span></td></tr>
+                            <tr><td>02</td><td><strong>Chinese GP</strong> (Sprint)</td><td>Shanghai International Circuit</td><td><span class="lap-badge">56 Laps</span></td></tr>
+                            <tr><td>03</td><td><strong>Japanese GP</strong></td><td>Suzuka Circuit, Suzuka</td><td><span class="lap-badge">53 Laps</span></td></tr>
+                            <tr><td>04</td><td><strong>Miami GP</strong> (Sprint)</td><td>Miami International Autodrome</td><td><span class="lap-badge">57 Laps</span></td></tr>
+                            <tr><td>05</td><td><strong>Canadian GP</strong></td><td>Circuit Gilles Villeneuve, Montreal</td><td><span class="lap-badge">70 Laps</span></td></tr>
+                            <tr><td>06</td><td><strong>Monaco GP</strong></td><td>Circuit de Monaco, Monte Carlo</td><td><span class="lap-badge">78 Laps</span></td></tr>
+                            <tr><td>07</td><td><strong>Spanish GP</strong></td><td>Circuit de Barcelona-Catalunya</td><td><span class="lap-badge">66 Laps</span></td></tr>
+                            <tr><td>08</td><td><strong>Austrian GP</strong> (Sprint)</td><td>Red Bull Ring, Spielberg</td><td><span class="lap-badge">71 Laps</span></td></tr>
+                            <tr><td>09</td><td><strong>British GP</strong></td><td>Silverstone Circuit</td><td><span class="lap-badge">52 Laps</span></td></tr>
+                            <tr><td>10</td><td><strong>Belgian GP</strong></td><td>Circuit de Spa-Francorchamps</td><td><span class="lap-badge">44 Laps</span></td></tr>
+                            <tr><td>11</td><td><strong>Hungarian GP</strong></td><td>Hungaroring, Mogyoród</td><td><span class="lap-badge">70 Laps</span></td></tr>
+                            <tr><td>12</td><td><strong>Dutch GP</strong></td><td>Circuit Zandvoort</td><td><span class="lap-badge">72 Laps</span></td></tr>
+                            <tr><td>13</td><td><strong>Italian GP</strong></td><td>Autodromo Nazionale Monza</td><td><span class="lap-badge">53 Laps</span></td></tr>
+                            <tr><td>14</td><td><strong>Madrid GP</strong></td><td>Madrid Street Circuit</td><td><span class="lap-badge">55 Laps</span></td></tr>
+                            <tr><td>15</td><td><strong>Azerbaijan GP</strong></td><td>Baku City Circuit</td><td><span class="lap-badge">51 Laps</span></td></tr>
+                            <tr><td>16</td><td><strong>Singapore GP</strong> (Sprint)</td><td>Marina Bay Street Circuit</td><td><span class="lap-badge">62 Laps</span></td></tr>
+                            <tr><td>17</td><td><strong>United States GP</strong></td><td>Circuit of the Americas, Austin</td><td><span class="lap-badge">56 Laps</span></td></tr>
+                            <tr><td>18</td><td><strong>Mexican GP</strong></td><td>Autódromo Hermanos Rodríguez</td><td><span class="lap-badge">71 Laps</span></td></tr>
+                            <tr><td>19</td><td><strong>São Paulo GP</strong> (Sprint)</td><td>Autódromo Interlagos</td><td><span class="lap-badge">71 Laps</span></td></tr>
+                            <tr><td>20</td><td><strong>Las Vegas GP</strong></td><td>Las Vegas Strip Circuit</td><td><span class="lap-badge">50 Laps</span></td></tr>
+                            <tr><td>21</td><td><strong>Qatar GP</strong> (Sprint)</td><td>Lusail International Circuit</td><td><span class="lap-badge">57 Laps</span></td></tr>
+                            <tr><td>22</td><td><strong>Abu Dhabi GP</strong></td><td>Yas Marina Circuit</td><td><span class="lap-badge">58 Laps</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 TRACKSIDE Analytics Platform. Spec-engineered database deployment.</p>
+    </footer>
+
+</body>
+</html>
